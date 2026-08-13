@@ -1,0 +1,16 @@
+alembic
+asyncpg
+SQLAlchemy
+dishka
+fastapi
+itsdangerous
+jinja2
+pydantic
+pydantic-settings
+uvicorn
+aiogram
+redis
+httpx
+dotenv
+pytest
+pytest-asyncio

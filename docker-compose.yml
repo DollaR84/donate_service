@@ -1,0 +1,80 @@
+x-default-logging: &default-logging
+  logging:
+    driver: "json-file"
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  db:
+    <<: *default-logging
+    image: postgres:17.5-alpine
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${DB__NAME}
+      POSTGRES_USER: ${DB__USERNAME}
+      POSTGRES_PASSWORD: ${DB__PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB__USERNAME}"]
+      interval: 30s
+      timeout: 30s
+      retries: 5
+
+  redis:
+    image: redis:alpine
+    env_file: .env
+    volumes:
+      - redis_data:/data
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      interval: 30s
+      timeout: 30s
+      retries: 5
+
+  app:
+    <<: *default-logging
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: app
+    env_file: .env
+    command: ["--workers", "4"]
+    volumes:
+      - ./backend/src/migrations/versions:/app/migrations/versions
+      - ./backend/src/templates:/app/templates
+    user: "1000:1000"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 30s
+      timeout: 30s
+      retries: 3
+
+  bot:
+    <<: *default-logging
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: bot
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+      app:
+        condition: service_healthy
+    restart: always
+
+volumes:
+  postgres_data:
+  redis_data:

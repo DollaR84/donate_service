@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Список донатів</title>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <style>
+        body { font-family: sans-serif; margin: 40px; background: #f4f6f8; }
+        table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #007bff; color: white; }
+        .status-pending { color: #d97706; font-weight: bold; }
+        .status-approved { color: #2563eb; font-weight: bold; }
+        .status-rejected { color: #dc2626; font-weight: bold; }
+        .status-paid { color: #16a34a; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h2>Список донатів</h2>
+
+    <div hx-get="/" hx-select="#donations-table" hx-target="#donations-table" hx-trigger="every 3s">
+        <table id="donations-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Order ID</th>
+                    <th>Донор</th>
+                    <th>Сума</th>
+                    <th>Статус</th>
+                    <th>Дата створення</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in donations %}
+                <tr>
+                    <td>{{ d.id }}</td>
+                    <td><code>{{ d.order_id }}</code></td>
+                    <td>{{ d.donor_name }}</td>
+                    <td>{{ d.amount }} {{ d.currency.value }}</td>
+                    <td class="status-{{ d.status.value }}">{{ d.status.value }}</td>
+                    <td>{{ d.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
